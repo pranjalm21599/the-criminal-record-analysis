@@ -1,7 +1,5 @@
 # Criminal Network Analysis System
 
-**Smart India Hackathon 2026 · Problem ID 26189 · Ministry of Home Affairs (NCRB)**
-
 An AI-powered platform that unifies FIRs, call detail records, financial
 transactions and criminal records into a single knowledge graph — then uses
 network analysis and a large language model to surface hidden connections,
