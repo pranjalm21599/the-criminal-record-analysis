@@ -1,0 +1,50 @@
+FIR NO: 045/2024
+POLICE STATION: Karol Bagh
+DISTRICT: Central Delhi
+STATE: Delhi
+DATE: 20/01/2024
+
+COMPLAINANT: Rajesh Gupta
+ADDRESS: 123, Ajmal Khan Road, Karol Bagh, New Delhi
+
+ACCUSED PERSONS:
+1. Mohammad Ali, age 29, resident of 45, Gaffar Market, Karol Bagh, New Delhi
+2. Imran Sheikh, age 31, resident of 67, Tank Road, Karol Bagh, New Delhi
+3. Rakesh Gupta, age 38, resident of 89, Arya Samaj Road, Karol Bagh, New Delhi
+
+INVESTIGATING OFFICER: SI Amit Kumar, Karol Bagh Police Station
+
+INCIDENT DETAILS:
+On 18/01/2024, the complainant Rajesh Gupta received a phone call from a person claiming to be a bank official. The caller stated that the complainant's KYC was incomplete and asked for OTP verification. The complainant shared OTP and subsequently Rs. 9,50,000 was transferred from his account 567890123456 to multiple accounts.
+
+Technical investigation revealed:
+- The fraudulent call originated from mobile number 9765432108 (registered to Mohammad Ali)
+- The money was transferred through a chain of accounts:
+  * Rs. 3,00,000 to account 9876543210 (linked to Ravi Kumar)
+  * Rs. 3,50,000 to account 1122334455 (linked to Imran Sheikh)
+  * Rs. 3,00,000 to account 9988776655 (linked to Rakesh Gupta)
+
+Further investigation showed that Mohammad Ali and Imran Sheikh were in frequent contact with Ravi Kumar (mobile 9876543210) based on call records from Mumbai. This establishes a link between the Mumbai robbery case (FIR 001/2024, Andheri) and this fraud case.
+
+During search, the following were recovered:
+- 3 mobile phones from accused persons
+- SIM cards used for fraudulent calls
+- Laptop containing phishing scripts
+- Cash Rs. 2,50,000
+
+IPC SECTIONS: 419, 420, 467, 468, 471, 34, 120B
+
+EVIDENCE:
+1. Mobile phones and SIM cards seized
+2. Laptop with phishing scripts
+3. Cash recovered
+4. Call detail records of 9765432108, 9876543210, 9123456789
+5. Bank statements of accounts 567890123456, 9876543210, 1122334455, 9988776655
+
+WITNESSES:
+1. Sunil Kumar, bank employee
+2. Priya Sharma, cyber cell analyst
+
+ASSOCIATES:
+1. Ravi Kumar (from Mumbai case) - linked via phone 9876543210
+2. Farhan Qureshi (from Mumbai case) - linked via common associate

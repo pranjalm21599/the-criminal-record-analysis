@@ -1,0 +1,43 @@
+FIR NO: 001/2024
+POLICE STATION: Andheri
+DISTRICT: Mumbai Suburban
+STATE: Maharashtra
+DATE: 15/01/2024
+
+COMPLAINANT: Suresh Patel
+ADDRESS: 45, Linking Road, Bandra West, Mumbai
+
+ACCUSED PERSONS:
+1. Ravi Kumar, age 32, resident of 12, Marol Naka, Andheri East, Mumbai
+2. Mohammad Ali, age 29, resident of 8, Chakala, Andheri East, Mumbai
+3. Farhan Qureshi, age 35, resident of 22, Jogeshwari East, Mumbai
+
+INVESTIGATING OFFICER: Inspector Rajesh Sharma, Andheri Police Station
+
+INCIDENT DETAILS:
+On 14/01/2024 at approximately 22:30 hours, the complainant Suresh Patel was walking on Linking Road, Bandra West when two persons on a motorcycle snatched his gold chain weighing approximately 20 grams and fled towards Andheri. The complainant noted the motorcycle registration number MH02AB1234.
+
+Based on CCTV footage and technical surveillance, the following persons were identified:
+- Ravi Kumar was found in possession of the stolen gold chain
+- Mohammad Ali was the pillion rider on the motorcycle
+- Farhan Qureshi was the driver of the motorcycle MH02AB1234
+
+During investigation, it was revealed that Ravi Kumar uses mobile number 9876543210 and Mohammad Ali uses mobile number 9765432108. These numbers were in frequent contact before and after the incident.
+
+A bank account number 918273645510 in the name of Anita Roy (associate of Ravi Kumar) received a transfer of Rs. 50,000 from an unknown source on 15/01/2024 at 10:30 hours.
+
+IPC SECTIONS: 392, 394, 34, 411
+
+VEHICLE: MH02AB1234 (Motorcycle)
+
+EVIDENCE:
+1. Gold chain recovered from Ravi Kumar
+2. Motorcycle MH02AB1234 seized
+3. Mobile phones of accused seized
+4. CCTV footage from Linking Road
+5. Call detail records of 9876543210 and 9765432108
+6. Bank statement of account 918273645510
+
+WITNESSES:
+1. Anita Roy, age 28, resident of 15, Marol Naka, Andheri East, Mumbai
+2. Vikram Singh, shopkeeper on Linking Road
