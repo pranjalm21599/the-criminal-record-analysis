@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Routes, Route, NavLink, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Network, ListChecks, Upload, BotMessageSquare, MapPin, Wifi, WifiOff, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
+import { LayoutDashboard, Network, ListChecks, Upload as UploadIcon, Bot, MapPin, Wifi, WifiOff, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
 import Overview from './pages/Overview'
 import NetworkGraph from './pages/NetworkGraph'
 import Cases from './pages/Cases'
@@ -13,8 +13,8 @@ const navigation = [
   { name: 'Overview', href: '/', icon: LayoutDashboard },
   { name: 'Network Graph', href: '/graph', icon: Network },
   { name: 'Cases', href: '/cases', icon: ListChecks },
-  { name: 'Upload', href: '/upload', icon: Upload },
-  { name: 'AI Chat', href: '/chat', icon: BotMessageSquare },
+  { name: 'Upload', href: '/upload', icon: UploadIcon },
+  { name: 'AI Chat', href: '/chat', icon: Bot },
   { name: 'Map', href: '/map', icon: MapPin },
 ]
 

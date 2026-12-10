@@ -1,6 +1,4 @@
 import google.generativeai as genai
-import chromadb
-from sentence_transformers import SentenceTransformer
 from neo4j import GraphDatabase
 from typing import Dict, Any, List, Optional
 import httpx
@@ -42,18 +40,11 @@ class ChatEngine:
         self.analysis_service_url = analysis_service_url
         self.backend_url = backend_url
         
-        # ChromaDB for semantic search
-        self.chroma_client = chromadb.PersistentClient(path=chroma_persist_dir)
-        self.collection = self.chroma_client.get_or_create_collection("evidence")
-        
-        # Embedding model
-        try:
-            self.embedder = SentenceTransformer('all-MiniLM-L6-v2')
-            self.embeddings_available = True
-        except Exception as e:
-            logger.warning(f"Embeddings not available: {e}")
-            self.embedder = None
-            self.embeddings_available = False
+        # Lightweight mode: optional semantic search only if chromadb/sentence-transformers installed
+        self.chroma_client = None
+        self.collection = None
+        self.embedder = None
+        self.embeddings_available = False
         
         # Conversation memory
         self.conversations = defaultdict(list)

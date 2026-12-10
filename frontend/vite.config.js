@@ -1,5 +1,9 @@
+import fs from 'fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+
+const inDocker = fs.existsSync('/.dockerenv')
+const apiTarget = inDocker ? 'http://api:8000' : 'http://localhost:8000'
 
 export default defineConfig({
   plugins: [react()],
@@ -8,19 +12,20 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: apiTarget,
         changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
       },
       '/graph': {
-        target: 'http://localhost:8002',
+        target: apiTarget,
         changeOrigin: true,
       },
       '/analysis': {
-        target: 'http://localhost:8003',
+        target: apiTarget,
         changeOrigin: true,
       },
       '/chat': {
-        target: 'http://localhost:8004',
+        target: apiTarget,
         changeOrigin: true,
       }
     }

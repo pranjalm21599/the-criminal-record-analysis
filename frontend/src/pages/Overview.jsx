@@ -137,10 +137,10 @@ function AnomaliesSummary({ transactionAnomalies, callAnomalies }) {
           <span className="badge badge-accent">{transactionAnomalies.length}</span>
         </div>
         <div className="card-content">
-          {Object.entries(txnByType).map(([type, count]) => (
-            <div key={type} style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid var(--border)'}}>
-              <span style={{fontSize: '0.875rem', textTransform: 'capitalize', color: 'var(--text-secondary)'}>
-                {type.replace(/_/g, ' ')}
+          {Object.entries(txnByType).map(([anomalyType, count]) => (
+            <div key={anomalyType} style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid var(--border)'}}>
+              <span style={{fontSize: '0.875rem', textTransform: 'capitalize', color: 'var(--text-secondary)'}}>
+                {anomalyType.replace(/_/g, ' ')}
               </span>
               <span style={{fontWeight: 600}}>{count}</span>
             </div>
@@ -160,10 +160,10 @@ function AnomaliesSummary({ transactionAnomalies, callAnomalies }) {
           <span className="badge badge-warning">{callAnomalies.length}</span>
         </div>
         <div className="card-content">
-          {Object.entries(callByType).map(([type, count]) => (
-            <div key={type} style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid var(--border)'}}>
-              <span style={{fontSize: '0.875rem', textTransform: 'capitalize', color: 'var(--text-secondary)'}>
-                {type.replace(/_/g, ' ')}
+          {Object.entries(callByType).map(([anomalyType, count]) => (
+            <div key={anomalyType} style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid var(--border)'}}>
+              <span style={{fontSize: '0.875rem', textTransform: 'capitalize', color: 'var(--text-secondary)'}}>
+                {anomalyType.replace(/_/g, ' ')}
               </span>
               <span style={{fontWeight: 600}}>{count}</span>
             </div>

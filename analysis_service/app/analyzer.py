@@ -573,13 +573,16 @@ class NetworkAnalyzer:
             financial_score = 0
             financial_factors = []
             for anomaly in txn_anomalies.get('anomalies', []):
-                if anomaly.get('sender') in account_to_person and account_to_person[anomaly['sender']] == person:
+                sender = anomaly.get('sender')
+                if sender is not None and account_to_person.get(sender) == person:
                     financial_score += 5
                     financial_factors.append(f"Flagged as sender in {anomaly['type']}")
-                if anomaly.get('receiver') in account_to_person and account_to_person[anomaly['receiver']] == person:
+                receiver = anomaly.get('receiver')
+                if receiver is not None and account_to_person.get(receiver) == person:
                     financial_score += 5
                     financial_factors.append(f"Flagged as receiver in {anomaly['type']}")
-                if anomaly.get('account') in account_to_person and account_to_person[anomaly['account']] == person:
+                account = anomaly.get('account')
+                if account is not None and account_to_person.get(account) == person:
                     financial_score += 5
                     financial_factors.append(f"Flagged account in {anomaly['type']}")
             financial_score = min(financial_score, 20)
@@ -588,13 +591,16 @@ class NetworkAnalyzer:
             comm_score = 0
             comm_factors = []
             for anomaly in call_anomalies.get('anomalies', []):
-                if anomaly.get('caller') in phone_to_person and phone_to_person[anomaly['caller']] == person:
+                caller = anomaly.get('caller')
+                if caller is not None and phone_to_person.get(caller) == person:
                     comm_score += 5
                     comm_factors.append(f"Flagged caller in {anomaly['type']}")
-                if anomaly.get('receiver') in phone_to_person and phone_to_person[anomaly['receiver']] == person:
+                receiver = anomaly.get('receiver')
+                if receiver is not None and phone_to_person.get(receiver) == person:
                     comm_score += 3
                     comm_factors.append(f"Flagged receiver in {anomaly['type']}")
-                if anomaly.get('phone') in phone_to_person and phone_to_person[anomaly['phone']] == person:
+                phone = anomaly.get('phone')
+                if phone is not None and phone_to_person.get(phone) == person:
                     comm_score += 5
                     comm_factors.append(f"Flagged phone in {anomaly['type']}")
             comm_score = min(comm_score, 20)

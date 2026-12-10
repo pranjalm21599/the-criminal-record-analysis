@@ -10,12 +10,8 @@ import time
 from typing import Dict, Tuple
 
 SERVICES = {
-    "Backend (M1)": "http://localhost:8000/health",
-    "NLP (M2)": "http://localhost:8001/health",
-    "Graph (M3)": "http://localhost:8002/health",
-    "Analysis (M4)": "http://localhost:8003/health",
-    "Frontend (M5)": "http://localhost:5173",
-    "AI Chat (M6)": "http://localhost:8004/health",
+    "Unified API": "http://localhost:8000/health",
+    "Frontend": "http://localhost:5173",
 }
 
 TIMEOUT = 5

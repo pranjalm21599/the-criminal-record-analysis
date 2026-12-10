@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { FileText, Upload, X, CheckCircle, AlertCircle, Loader2, FileSpreadsheet, FileText as FileTextIcon, Trash2 } from 'lucide-react'
+import { FileText, Upload as UploadIcon, X, CheckCircle, AlertCircle, Loader2, FileSpreadsheet, FileText as FileTextIcon, Trash2 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 
 const FILE_TYPES = {
@@ -66,11 +66,12 @@ export default function Upload() {
   const renderFileInfo = (file) => {
     if (!file) return null
     const size = (file.size / 1024 / 1024).toFixed(2)
-    return (
+
+  return (
       <div className="file-item">
         <div className="file-info">
           <div className="file-icon">
-            <Upload size={16} />
+            <UploadIcon size={16} />
           </div>
           <div>
             <div className="file-name">{file.name}</div>
@@ -88,7 +89,8 @@ export default function Upload() {
     if (!result) return null
     
     const isSuccess = result.success
-    return (
+
+  return (
       <div style={{
         marginTop: '1rem', padding: '1rem', borderRadius: 'var(--radius)',
         background: isSuccess ? '#dcfce7' : '#fee2e2',
@@ -127,6 +129,8 @@ export default function Upload() {
     )
   }
   
+  const ActiveTabIcon = FILE_TYPES[activeTab].icon
+
   return (
     <div>
       <div className="page-header">
@@ -190,7 +194,7 @@ export default function Upload() {
               onChange={(e) => handleFileChange(activeTab, e)}
               style={{display: 'none'}}
             />
-            <FILE_TYPES[activeTab].icon className="upload-icon" size={48} />
+            <ActiveTabIcon className="upload-icon" size={48} />
             <div className="upload-text">
               <strong>Click or drag to upload {FILE_TYPES[activeTab].label}</strong>
             </div>
@@ -218,7 +222,7 @@ export default function Upload() {
                   </>
                 ) : (
                   <>
-                    <Upload size={16} />
+                    <UploadIcon size={16} />
                     Upload {FILE_TYPES[activeTab].label.split(' ')[0]}
                   </>
                 )}

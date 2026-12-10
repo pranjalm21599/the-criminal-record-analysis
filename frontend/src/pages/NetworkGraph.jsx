@@ -307,6 +307,7 @@ export default function NetworkGraph() {
   
   // Top persons for quick access
   const topPersons = riskScores.slice(0, 10)
+  const SelectedNodeIcon = (selectedNode && nodeStyles[selectedNode.type?.toLowerCase()]?.icon) || defaultStyle.icon
   
   return (
     <div style={{display: 'flex', flexDirection: 'column', height: 'calc(100vh - 160px)', minHeight: '600px'}}>
@@ -394,7 +395,7 @@ export default function NetworkGraph() {
                     background: nodeStyles[selectedNode.type?.toLowerCase()]?.color || '#64748b',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white'
                   }}>
-                    <nodeStyles[selectedNode.type?.toLowerCase()]?.icon size={20} />
+                    <SelectedNodeIcon size={20} />
                   </div>
                   <div>
                     <div style={{fontSize: '1.125rem', fontWeight: 600}}>{selectedNode.label}</div>
@@ -479,7 +480,7 @@ export default function NetworkGraph() {
                               type === 'bank_account' ? 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)' :
                               type === 'location' ? 'none' : 'none'
                   }} />
-                  <span style={{textTransform: 'capitalize', color: 'var(--text-secondary)'}>{type.replace(/_/g, ' ')}</span>
+                  <span style={{textTransform: 'capitalize', color: 'var(--text-secondary)'}}>{type.replace(/_/g, ' ')}</span>
                 </div>
               ))}
               <div style={{borderTop: '1px solid var(--border)', marginTop: '0.5rem', paddingTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.375rem', fontSize: '0.75rem'}}>

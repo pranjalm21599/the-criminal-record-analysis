@@ -11,10 +11,10 @@ import sys
 import os
 from pathlib import Path
 
-BASE_URL = "http://localhost:8000"
-GRAPH_URL = "http://localhost:8002"
-ANALYSIS_URL = "http://localhost:8003"
-AI_URL = "http://localhost:8004"
+BASE_URL = os.getenv("API_URL", "http://localhost:8000")
+GRAPH_URL = os.getenv("GRAPH_URL", BASE_URL)
+ANALYSIS_URL = os.getenv("ANALYSIS_URL", BASE_URL)
+AI_URL = os.getenv("AI_URL", BASE_URL)
 
 SAMPLE_DIR = Path(__file__).parent.parent / "sample_data"
 

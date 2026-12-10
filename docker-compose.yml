@@ -1,39 +1,4 @@
-version: '3.8'
-
 services:
-  # Infrastructure
-  postgres:
-    image: postgres:15-alpine
-    container_name: cnas_postgres
-    environment:
-      POSTGRES_DB: cnas
-      POSTGRES_USER: cnas
-      POSTGRES_PASSWORD: cnas_password
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cnas -d cnas"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  mongo:
-    image: mongo:7
-    container_name: cnas_mongo
-    environment:
-      MONGO_INITDB_DATABASE: cnas
-    volumes:
-      - mongo_data:/data/db
-    ports:
-      - "27017:27017"
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   neo4j:
     image: neo4j:5.15-community
     container_name: cnas_neo4j
@@ -41,153 +6,53 @@ services:
       NEO4J_AUTH: neo4j/cnas_password
       NEO4J_PLUGINS: '["apoc"]'
       NEO4J_dbms_security_procedures_unrestricted: apoc.*
-      NEO4J_apoc_export_file_enabled: "true"
-      NEO4J_apoc_import_file_enabled: "true"
-      NEO4J_apoc_import_file_use__neo4j__config: "true"
+      NEO4J_server_memory_heap_initial__size: 128m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 128m
     volumes:
       - neo4j_data:/data
-      - neo4j_logs:/logs
-      - neo4j_import:/var/lib/neo4j/import
     ports:
       - "7474:7474"
       - "7687:7687"
+    mem_limit: 512m
     healthcheck:
-      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "cnas_password", "RETURN 1"]
+      test: [ "CMD", "cypher-shell", "-u", "neo4j", "-p", "cnas_password", "RETURN 1" ]
       interval: 10s
       timeout: 10s
       retries: 10
 
-  redis:
-    image: redis:7-alpine
-    container_name: cnas_redis
-    volumes:
-      - redis_data:/data
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # Services
-  backend:
+  api:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: cnas_backend
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: cnas_api
     environment:
-      - DATABASE_URL=postgresql://cnas:cnas_password@postgres:5432/cnas
-      - MONGO_URL=mongodb://mongo:27017
-      - MONGO_DB=cnas
+      - DATABASE_URL=sqlite:////app/data/cnas.db
       - NEO4J_URI=bolt://neo4j:7687
       - NEO4J_USER=neo4j
       - NEO4J_PASSWORD=cnas_password
-      - REDIS_URL=redis://redis:6379
-      - NLP_SERVICE_URL=http://nlp_service:8001
-      - GRAPH_SERVICE_URL=http://graph_service:8002
-      - ANALYSIS_SERVICE_URL=http://analysis_service:8003
+      - NLP_SERVICE_URL=http://127.0.0.1:8000
+      - GRAPH_SERVICE_URL=http://127.0.0.1:8000
+      - ANALYSIS_SERVICE_URL=http://127.0.0.1:8000
+      - BACKEND_URL=http://127.0.0.1:8000
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - UPLOAD_DIR=/app/uploads
-      - PYTHONPATH=/app
+      - PYTHONPATH=/app/backend:/app
     volumes:
-      - ./backend:/app
+      - ./backend:/app/backend
+      - ./nlp_service:/app/nlp_service
+      - ./graph_service:/app/graph_service
+      - ./analysis_service:/app/analysis_service
+      - ./ai_service:/app/ai_service
+      - sqlite_data:/app/data
       - uploads_data:/app/uploads
     ports:
       - "8000:8000"
+    mem_limit: 512m
     depends_on:
-      postgres:
-        condition: service_healthy
-      mongo:
-        condition: service_healthy
       neo4j:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-
-  nlp_service:
-    build:
-      context: ./nlp_service
-      dockerfile: Dockerfile
-    container_name: cnas_nlp
-    environment:
-      - SPACY_MODEL=en_core_web_sm
-      - PYTHONPATH=/app
-    volumes:
-      - ./nlp_service:/app
-    ports:
-      - "8001:8001"
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
-
-  graph_service:
-    build:
-      context: ./graph_service
-      dockerfile: Dockerfile
-    container_name: cnas_graph
-    environment:
-      - NEO4J_URI=bolt://neo4j:7687
-      - NEO4J_USER=neo4j
-      - NEO4J_PASSWORD=cnas_password
-      - PYTHONPATH=/app
-    volumes:
-      - ./graph_service:/app
-    ports:
-      - "8002:8002"
-    depends_on:
-      neo4j:
-        condition: service_healthy
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8002 --reload
-
-  analysis_service:
-    build:
-      context: ./analysis_service
-      dockerfile: Dockerfile
-    container_name: cnas_analysis
-    environment:
-      - NEO4J_URI=bolt://neo4j:7687
-      - NEO4J_USER=neo4j
-      - NEO4J_PASSWORD=cnas_password
-      - GRAPH_SERVICE_URL=http://graph_service:8002
-      - PYTHONPATH=/app
-    volumes:
-      - ./analysis_service:/app
-    ports:
-      - "8003:8003"
-    depends_on:
-      neo4j:
-        condition: service_healthy
-      graph_service:
-        condition: service_started
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8003 --reload
-
-  ai_service:
-    build:
-      context: ./ai_service
-      dockerfile: Dockerfile
-    container_name: cnas_ai
-    environment:
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - NEO4J_URI=bolt://neo4j:7687
-      - NEO4J_USER=neo4j
-      - NEO4J_PASSWORD=cnas_password
-      - GRAPH_SERVICE_URL=http://graph_service:8002
-      - ANALYSIS_SERVICE_URL=http://analysis_service:8003
-      - BACKEND_URL=http://backend:8000
-      - CHROMA_PERSIST_DIR=/app/chroma_db
-      - PYTHONPATH=/app
-    volumes:
-      - ./ai_service:/app
-      - chroma_data:/app/chroma_db
-    ports:
-      - "8004:8004"
-    depends_on:
-      neo4j:
-        condition: service_healthy
-      graph_service:
-        condition: service_started
-      analysis_service:
-        condition: service_started
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8004 --reload
 
   frontend:
     build:
@@ -196,27 +61,17 @@ services:
     container_name: cnas_frontend
     environment:
       - VITE_API_URL=http://localhost:8000
-      - VITE_GRAPH_URL=http://localhost:8002
-      - VITE_ANALYSIS_URL=http://localhost:8003
-      - VITE_AI_URL=http://localhost:8004
     volumes:
       - ./frontend:/app
       - /app/node_modules
     ports:
       - "5173:5173"
+    mem_limit: 384m
     depends_on:
-      - backend
-      - graph_service
-      - analysis_service
-      - ai_service
+      - api
     command: npm run dev -- --host 0.0.0.0
 
 volumes:
-  postgres_data:
-  mongo_data:
   neo4j_data:
-  neo4j_logs:
-  neo4j_import:
-  redis_data:
+  sqlite_data:
   uploads_data:
-  chroma_data:

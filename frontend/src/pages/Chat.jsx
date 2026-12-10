@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { Send, BotMessageSquare, User, Loader2, RotateCcw, Copy, Check, AlertCircle, Lightbulb, X } from 'lucide-react'
+import { Send, Bot, User, Loader2, RotateCcw, Copy, Check, AlertCircle, Lightbulb, X } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { format } from 'date-fns'
 
@@ -126,7 +126,7 @@ export default function Chat() {
       {/* Header with new chat button */}
       <div style={{padding: '1rem 1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-          <BotMessageSquare size={20} color="var(--secondary)" />
+          <Bot size={20} color="var(--secondary)" />
           <span style={{fontWeight: 600}}>AI Investigation Assistant</span>
           {conversationId && (
             <span style={{fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace'}}>
@@ -143,7 +143,7 @@ export default function Chat() {
       <div className="chat-messages" role="log" aria-live="polite">
         {messages.length === 0 && showSamples && (
           <div style={{flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center'}}>
-            <BotMessageSquare size={64} color="var(--text-muted)" style={{marginBottom: '1rem', opacity: 0.5}} />
+            <Bot size={64} color="var(--text-muted)" style={{marginBottom: '1rem', opacity: 0.5}} />
             <h3 style={{fontSize: '1.25rem', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--text-primary)'}}>
               How can I help with your investigation?
             </h3>
@@ -175,7 +175,7 @@ export default function Chat() {
         {messages.map((message) => (
           <div key={message.id} className={`chat-message ${message.role}`}>
             <div className="message-avatar">
-              {message.role === 'user' ? <User size={16} /> : <BotMessageSquare size={16} />}
+              {message.role === 'user' ? <User size={16} /> : <Bot size={16} />}
             </div>
             <div className="message-content">
               <div className="message-text">{message.content}</div>
@@ -208,7 +208,7 @@ export default function Chat() {
         {sending && (
           <div className="chat-message assistant">
             <div className="message-avatar">
-              <BotMessageSquare size={16} />
+              <Bot size={16} />
             </div>
             <div className="message-content">
               <div className="message-text" style={{display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-muted)'}}>
