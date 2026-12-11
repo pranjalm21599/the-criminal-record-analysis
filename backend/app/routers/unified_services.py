@@ -150,6 +150,18 @@ class TransactionRequest(BaseModel):
     amount: float
     timestamp: Optional[str] = None
     case_id: Optional[int] = None
+    sender_name: Optional[str] = None
+    receiver_name: Optional[str] = None
+
+
+class CallRequest(BaseModel):
+    caller: str
+    receiver: str
+    duration: Optional[int] = 0
+    timestamp: Optional[str] = None
+    case_id: Optional[int] = None
+    caller_name: Optional[str] = None
+    receiver_name: Optional[str] = None
 
 
 def _require_graph() -> GraphBuilder:
@@ -192,6 +204,11 @@ def build_from_extraction(request: BuildFromExtractionRequest):
 @router.post("/graph/transaction", tags=["graph"])
 def add_transaction(request: TransactionRequest):
     return _require_graph().add_transaction(request.model_dump())
+
+
+@router.post("/graph/call", tags=["graph"])
+def add_call(request: CallRequest):
+    return _require_graph().add_call(request.model_dump())
 
 
 @router.get("/analytics/overview", tags=["graph"])

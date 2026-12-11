@@ -1,3 +1,4 @@
+from pathlib import Path
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -93,6 +94,10 @@ def get_firs(
             "district": f.district,
             "state": f.state,
             "status": f.status.value if f.status else None,
+            "filename": Path(f.file_path).name if f.file_path else None,
+            "file_path": f.file_path,
+            "raw_text": f.raw_text,
+            "extracted_entities": f.extracted_entities or [],
             "created_at": f.created_at
         }
         for f in firs
@@ -101,24 +106,26 @@ def get_firs(
 
 @router.get("/entities", response_model=SearchResult)
 def search_entities(
-    q: str = Query(..., min_length=1),
+    q: Optional[str] = Query(None),
     entity_type: Optional[str] = Query(None),
     case_id: Optional[int] = Query(None),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db)
 ):
-    """Search entities by value (fuzzy match)."""
+    """Search entities by value or list entities for a case."""
     query = db.query(Entity)
     
     if case_id:
         query = query.join(FIR).filter(FIR.case_id == case_id)
     
-    # Try exact match first
-    entities = query.filter(func.lower(Entity.normalized_value) == q.lower()).all()
-    
-    # If no exact match, try partial match
-    if not entities:
-        entities = query.filter(Entity.normalized_value.ilike(f"%{q.lower()}%")).all()
+    if q and q.strip():
+        # Try exact match first
+        entities = query.filter(func.lower(Entity.normalized_value) == q.lower()).all()
+        # If no exact match, try partial match
+        if not entities:
+            entities = query.filter(Entity.normalized_value.ilike(f"%{q.lower()}%")).all()
+    else:
+        entities = query.all()
     
     # Filter by entity type if specified
     if entity_type:

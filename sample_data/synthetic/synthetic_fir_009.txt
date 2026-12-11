@@ -1,0 +1,40 @@
+SYNTHETIC FIR DOCUMENT — TRAINING / TEST DATA ONLY
+Case ID: CASE-009
+FIR Number: SYN-FIR-20240009
+Date of Report: 2024-02-01
+Police Station: Samplepur Central Police Station
+Incident Location: Riverside Colony, Devgarh
+
+PERSONS MENTIONED
+Accused (fictional): Nisha Thakur
+Victim / Complainant (fictional): Harsh Agarwal
+Witness (fictional): Reema Paul
+
+CONTACT DETAILS (FICTIONAL TEST NUMBERS)
+Accused: 9000000028
+Victim: 9000000029
+Witness: 9000000030
+
+IDENTIFIERS (PLACEHOLDER VALUES — NOT VALID IDENTITIES)
+Aadhaar-like test token: 000000000009
+PAN-like test token: SYNTH0009X
+Bank account references: TEST09010001, TEST09020001, TEST09030001
+IFSC-like test code: SYNF0000009
+
+ALLEGED INCIDENT SUMMARY
+This fictional training scenario describes a reported online payment dispute in
+Riverside Colony, Devgarh. The complainant states that an unexpected transfer was requested and
+that follow-up calls occurred among the persons listed above. The facts are
+invented solely to test document extraction and entity matching workflows.
+No real person, event, account, phone number, or allegation is represented.
+
+POTENTIAL LEGAL REFERENCES (TRAINING PLACEHOLDERS)
+Sections: IPC 420 (illustrative legacy reference only); IPC 506 (illustrative).
+Amounts referenced in associated synthetic transaction records: INR
+13733, INR 5619, INR 2577.
+
+ORGANIZATIONS / LOCATIONS
+Reporting unit: Nandipur East Police Station
+Location: Riverside Colony, Devgarh
+
+END OF SYNTHETIC DOCUMENT

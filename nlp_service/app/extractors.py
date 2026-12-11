@@ -77,7 +77,27 @@ DATE_PATTERN = re.compile(
 )
 
 IPC_PATTERN = re.compile(
-    r'(?:Section|Sec\.?|§)\s*(\d+[A-Z]?(?:\s*[/,]\s*\d+[A-Z]?)*)',
+    r'(?:Section|Sec\.?|§|IPC)\s*(\d+[A-Z]?(?:\s*[/,]\s*\d+[A-Z]?)*)',
+    re.IGNORECASE
+)
+
+LABELED_PERSON_PATTERN = re.compile(
+    r'^(?:Accused|Victim|Complainant|Victim\s*/\s*Complainant|Witness|Suspect|Associate)(?:\s*\([^)]*\))?\s*[:\-]\s*([A-Za-z][A-Za-z\s.]{1,60})$',
+    re.IGNORECASE | re.MULTILINE
+)
+
+LABELED_LOCATION_PATTERN = re.compile(
+    r'^(?:Incident\s+Location|Location|Place\s+of\s+Occurrence)\s*[:\-]\s*([^\r\n]{2,100})$',
+    re.IGNORECASE | re.MULTILINE
+)
+
+LABELED_ORG_PATTERN = re.compile(
+    r'^(?:Police\s+Station|Reporting\s+unit|Organization|Organisation)\s*[:\-]\s*([^\r\n]{2,100})$',
+    re.IGNORECASE | re.MULTILINE
+)
+
+ALPHANUM_ACCOUNT_PATTERN = re.compile(
+    r'\b(?:TEST|ACC|ACCT)[A-Z0-9]{3,18}\b',
     re.IGNORECASE
 )
 
@@ -295,6 +315,59 @@ def extract_with_spacy(text: str) -> List[ExtractedEntity]:
     return entities
 
 
+def extract_structured_fir_entities(text: str) -> List[ExtractedEntity]:
+    """Extract persons, locations, organizations, and alphanumeric accounts from labeled FIR lines."""
+    entities: List[ExtractedEntity] = []
+
+    for match in LABELED_PERSON_PATTERN.finditer(text):
+        raw_name = match.group(1).strip()
+        if raw_name and not any(ch.isdigit() for ch in raw_name):
+            entities.append(ExtractedEntity(
+                entity_type="person",
+                value=raw_name,
+                start=match.start(1),
+                end=match.end(1),
+                confidence=90,
+                context=text[max(0, match.start()-50):match.end()+50],
+            ))
+
+    for match in LABELED_LOCATION_PATTERN.finditer(text):
+        loc = match.group(1).strip()
+        if loc:
+            entities.append(ExtractedEntity(
+                entity_type="location",
+                value=loc,
+                start=match.start(1),
+                end=match.end(1),
+                confidence=90,
+                context=text[max(0, match.start()-50):match.end()+50],
+            ))
+
+    for match in LABELED_ORG_PATTERN.finditer(text):
+        org = match.group(1).strip()
+        if org:
+            entities.append(ExtractedEntity(
+                entity_type="organization",
+                value=org,
+                start=match.start(1),
+                end=match.end(1),
+                confidence=90,
+                context=text[max(0, match.start()-50):match.end()+50],
+            ))
+
+    for match in ALPHANUM_ACCOUNT_PATTERN.finditer(text):
+        entities.append(ExtractedEntity(
+            entity_type="bank_account",
+            value=match.group().upper(),
+            start=match.start(),
+            end=match.end(),
+            confidence=90,
+            context=text[max(0, match.start()-50):match.end()+50],
+        ))
+
+    return entities
+
+
 def extract_all_regex(text: str) -> List[ExtractedEntity]:
     """Run all regex extractors."""
     all_entities = []
@@ -310,6 +383,7 @@ def extract_all_regex(text: str) -> List[ExtractedEntity]:
         extract_amounts,
         extract_dates,
         extract_ipc_sections,
+        extract_structured_fir_entities,
     ]
     
     for extractor in extractors:

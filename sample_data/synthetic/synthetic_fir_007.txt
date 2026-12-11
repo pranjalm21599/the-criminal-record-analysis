@@ -1,0 +1,40 @@
+SYNTHETIC FIR DOCUMENT — TRAINING / TEST DATA ONLY
+Case ID: CASE-007
+FIR Number: SYN-FIR-20240007
+Date of Report: 2024-01-28
+Police Station: Nandipur East Police Station
+Incident Location: Model Town, Suryanagar
+
+PERSONS MENTIONED
+Accused (fictional): Riya Choudhary
+Victim / Complainant (fictional): Manav Bansal
+Witness (fictional): Tanya Bose
+
+CONTACT DETAILS (FICTIONAL TEST NUMBERS)
+Accused: 9000000022
+Victim: 9000000023
+Witness: 9000000024
+
+IDENTIFIERS (PLACEHOLDER VALUES — NOT VALID IDENTITIES)
+Aadhaar-like test token: 000000000007
+PAN-like test token: SYNTH0007X
+Bank account references: TEST07010001, TEST07020001, TEST07030001
+IFSC-like test code: SYNF0000007
+
+ALLEGED INCIDENT SUMMARY
+This fictional training scenario describes a reported online payment dispute in
+Model Town, Suryanagar. The complainant states that an unexpected transfer was requested and
+that follow-up calls occurred among the persons listed above. The facts are
+invented solely to test document extraction and entity matching workflows.
+No real person, event, account, phone number, or allegation is represented.
+
+POTENTIAL LEGAL REFERENCES (TRAINING PLACEHOLDERS)
+Sections: IPC 420 (illustrative legacy reference only); IPC 506 (illustrative).
+Amounts referenced in associated synthetic transaction records: INR
+13459, INR 5437, INR 2471.
+
+ORGANIZATIONS / LOCATIONS
+Reporting unit: Nandipur East Police Station
+Location: Model Town, Suryanagar
+
+END OF SYNTHETIC DOCUMENT

@@ -1,0 +1,40 @@
+SYNTHETIC FIR DOCUMENT — TRAINING / TEST DATA ONLY
+Case ID: CASE-008
+FIR Number: SYN-FIR-20240008
+Date of Report: 2024-01-30
+Police Station: Adarshgarh North Police Station
+Incident Location: Gandhi Chowk, Anandpur
+
+PERSONS MENTIONED
+Accused (fictional): Aditya Kumar
+Victim / Complainant (fictional): Simran Kaur
+Witness (fictional): Varun Nair
+
+CONTACT DETAILS (FICTIONAL TEST NUMBERS)
+Accused: 9000000025
+Victim: 9000000026
+Witness: 9000000027
+
+IDENTIFIERS (PLACEHOLDER VALUES — NOT VALID IDENTITIES)
+Aadhaar-like test token: 000000000008
+PAN-like test token: SYNTH0008X
+Bank account references: TEST08010001, TEST08020001, TEST08030001
+IFSC-like test code: SYNF0000008
+
+ALLEGED INCIDENT SUMMARY
+This fictional training scenario describes a reported online payment dispute in
+Gandhi Chowk, Anandpur. The complainant states that an unexpected transfer was requested and
+that follow-up calls occurred among the persons listed above. The facts are
+invented solely to test document extraction and entity matching workflows.
+No real person, event, account, phone number, or allegation is represented.
+
+POTENTIAL LEGAL REFERENCES (TRAINING PLACEHOLDERS)
+Sections: IPC 420 (illustrative legacy reference only); IPC 506 (illustrative).
+Amounts referenced in associated synthetic transaction records: INR
+13596, INR 5528, INR 2524.
+
+ORGANIZATIONS / LOCATIONS
+Reporting unit: Samplepur Central Police Station
+Location: Gandhi Chowk, Anandpur
+
+END OF SYNTHETIC DOCUMENT

@@ -106,16 +106,17 @@ async def upload_fir(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
     
-    # Validate file type
-    allowed_types = ["application/pdf", "text/plain"]
-    if file.content_type not in allowed_types:
+    # Validate file type by content_type or extension (Windows browsers may send octet-stream)
+    ext = Path(file.filename or "").suffix.lower()
+    allowed_types = {"application/pdf", "text/plain"}
+    if file.content_type not in allowed_types and ext not in {".pdf", ".txt"}:
         raise HTTPException(status_code=400, detail="Only PDF and text files allowed")
     
     # Save file
     file_path = save_upload_file(file, case_id)
     
     # Extract text
-    if file.content_type == "application/pdf":
+    if ext == ".pdf" or file.content_type == "application/pdf":
         text = extract_text_from_pdf(file_path)
     else:
         # Read from saved file since file pointer is at EOF after saving
@@ -163,12 +164,20 @@ async def upload_fir(
     # Step 3: Save entities to database
     entity_objects = []
     for ent_data in cleaned_entities:
+        try:
+            ent_type = EntityType(ent_data["entity_type"])
+        except ValueError:
+            continue
+        try:
+            ent_role = EntityRole(ent_data.get("role") or EntityRole.UNKNOWN.value)
+        except ValueError:
+            ent_role = EntityRole.UNKNOWN
         entity = Entity(
             fir_id=fir.id,
-            entity_type=ent_data["entity_type"],
+            entity_type=ent_type,
             value=ent_data["value"],
             normalized_value=ent_data.get("normalized_value", ent_data["value"].lower()),
-            role=ent_data.get("role", EntityRole.UNKNOWN),
+            role=ent_role,
             context=ent_data.get("context"),
             confidence=ent_data.get("confidence", 100),
             entity_metadata=ent_data.get("entity_metadata")
@@ -213,66 +222,69 @@ def detect_csv_dialect(file_content: str) -> csv.Dialect:
         return csv.excel
 
 
-def normalize_header(header: str) -> str:
-    """Normalize CSV header to standard field names."""
+CDR_MAPPINGS = {
+    'caller': 'a_party',
+    'a_party': 'a_party',
+    'from': 'a_party',
+    'from_number': 'a_party',
+    'receiver': 'b_party',
+    'b_party': 'b_party',
+    'to': 'b_party',
+    'to_number': 'b_party',
+    'duration': 'call_duration',
+    'call_duration': 'call_duration',
+    'duration_seconds': 'call_duration',
+    'call_time': 'call_time',
+    'time': 'call_time',
+    'date': 'call_date',
+    'call_date': 'call_date',
+    'tower_a': 'cell_tower_a',
+    'cell_tower_a': 'cell_tower_a',
+    'tower_b': 'cell_tower_b',
+    'cell_tower_b': 'cell_tower_b',
+    'imei_a': 'imei_a',
+    'imei_b': 'imei_b',
+    'imsi_a': 'imsi_a',
+    'imsi_b': 'imsi_b',
+    'call_type': 'call_type',
+    'type': 'call_type',
+    'roaming': 'roaming',
+}
+
+TXN_MAPPINGS = {
+    'sender': 'sender_account',
+    'sender_account': 'sender_account',
+    'from_account': 'sender_account',
+    'receiver': 'receiver_account',
+    'receiver_account': 'receiver_account',
+    'to_account': 'receiver_account',
+    'amount': 'amount',
+    'value': 'amount',
+    'txn_amount': 'amount',
+    'transaction_amount': 'amount',
+    'amount_inr': 'amount',
+    'time': 'transaction_time',
+    'transaction_time': 'transaction_time',
+    'date': 'transaction_date',
+    'transaction_date': 'transaction_date',
+    'txn_type': 'transaction_type',
+    'transaction_type': 'transaction_type',
+    'sender_name': 'sender_name',
+    'receiver_name': 'receiver_name',
+    'sender_ifsc': 'sender_ifsc',
+    'ifsc_code': 'sender_ifsc',
+    'receiver_ifsc': 'receiver_ifsc',
+    'ref_no': 'reference_number',
+    'reference_number': 'reference_number',
+    'narration': 'narration',
+    'description': 'narration',
+}
+
+
+def normalize_header(header: str, kind: str = "cdr") -> str:
+    """Normalize CSV header to standard field names for CDR or transaction CSVs."""
     header = header.strip().lower().replace(' ', '_').replace('-', '_')
-    
-    # Map various header formats to standard names
-    mappings = {
-        # Call record fields
-        'caller': 'a_party',
-        'a_party': 'a_party',
-        'from': 'a_party',
-        'from_number': 'a_party',
-        'receiver': 'b_party',
-        'b_party': 'b_party',
-        'to': 'b_party',
-        'to_number': 'b_party',
-        'duration': 'call_duration',
-        'call_duration': 'call_duration',
-        'call_time': 'call_time',
-        'time': 'call_time',
-        'date': 'call_date',
-        'call_date': 'call_date',
-        'tower_a': 'cell_tower_a',
-        'cell_tower_a': 'cell_tower_a',
-        'tower_b': 'cell_tower_b',
-        'cell_tower_b': 'cell_tower_b',
-        'imei_a': 'imei_a',
-        'imei_b': 'imei_b',
-        'imsi_a': 'imsi_a',
-        'imsi_b': 'imsi_b',
-        'call_type': 'call_type',
-        'type': 'call_type',
-        'roaming': 'roaming',
-        
-        # Transaction fields
-        'sender': 'sender_account',
-        'sender_account': 'sender_account',
-        'from_account': 'sender_account',
-        'receiver': 'receiver_account',
-        'receiver_account': 'receiver_account',
-        'to_account': 'receiver_account',
-        'amount': 'amount',
-        'value': 'amount',
-        'txn_amount': 'amount',
-        'transaction_amount': 'amount',
-        'time': 'transaction_time',
-        'transaction_time': 'transaction_time',
-        'date': 'transaction_date',
-        'transaction_date': 'transaction_date',
-        'txn_type': 'transaction_type',
-        'transaction_type': 'transaction_type',
-        'sender_name': 'sender_name',
-        'receiver_name': 'receiver_name',
-        'sender_ifsc': 'sender_ifsc',
-        'receiver_ifsc': 'receiver_ifsc',
-        'ref_no': 'reference_number',
-        'reference_number': 'reference_number',
-        'narration': 'narration',
-        'description': 'narration',
-    }
-    
+    mappings = TXN_MAPPINGS if kind == "transaction" else CDR_MAPPINGS
     return mappings.get(header, header)
 
 
@@ -291,6 +303,8 @@ def parse_datetime(value: str) -> Optional[datetime]:
         "%Y-%m-%d",
         "%d/%m/%Y",
         "%d-%m-%Y",
+        "%H:%M:%S",
+        "%H:%M",
     ]
     
     for fmt in formats:
@@ -313,11 +327,11 @@ async def upload_call_records(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
     
-    if not file.filename.endswith('.csv'):
+    if not (file.filename or "").lower().endswith('.csv'):
         raise HTTPException(status_code=400, detail="Only CSV files allowed")
     
     content = await file.read()
-    text = content.decode("utf-8", errors="ignore")
+    text = content.decode("utf-8-sig", errors="ignore")
     
     # Detect dialect and parse
     dialect = detect_csv_dialect(text)
@@ -325,20 +339,26 @@ async def upload_call_records(
     
     # Normalize headers
     if reader.fieldnames:
-        reader.fieldnames = [normalize_header(h) for h in reader.fieldnames]
+        reader.fieldnames = [normalize_header(h, "cdr") for h in reader.fieldnames]
     
     records_imported = 0
     warnings = []
     
     for row in reader:
         try:
+            call_date_str = row.get('call_date')
+            call_time_str = row.get('call_time')
+            if call_date_str and call_time_str and len(call_time_str.strip()) <= 8:
+                call_time_dt = parse_datetime(f"{call_date_str} {call_time_str}")
+            else:
+                call_time_dt = parse_datetime(call_time_str)
             call_record = CallRecord(
                 case_id=case_id,
                 a_party=row.get('a_party'),
                 b_party=row.get('b_party'),
                 call_duration=int(row['call_duration']) if row.get('call_duration') else None,
-                call_time=parse_datetime(row.get('call_time')),
-                call_date=parse_datetime(row.get('call_date')),
+                call_time=call_time_dt,
+                call_date=parse_datetime(call_date_str),
                 cell_tower_a=row.get('cell_tower_a'),
                 cell_tower_b=row.get('cell_tower_b'),
                 imei_a=row.get('imei_a'),
@@ -351,14 +371,19 @@ async def upload_call_records(
             )
             db.add(call_record)
             records_imported += 1
+            await graph_client.add_call({
+                "caller": row.get('a_party'),
+                "receiver": row.get('b_party'),
+                "duration": int(row['call_duration']) if row.get('call_duration') else 0,
+                "timestamp": f"{call_date_str or ''} {call_time_str or ''}".strip() or None,
+                "case_id": case_id,
+                "caller_name": row.get('caller_name'),
+                "receiver_name": row.get('receiver_name'),
+            })
         except Exception as e:
             warnings.append(f"Skipped row: {str(e)}")
     
     db.commit()
-    
-    # Also add calls to graph
-    # This would be done in a batch - for now we'll note it
-    warnings.append("Call records added to database. Run analysis to update graph.")
     
     return CDRUploadResponse(
         success=True,
@@ -380,17 +405,17 @@ async def upload_transactions(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
     
-    if not file.filename.endswith('.csv'):
+    if not (file.filename or "").lower().endswith('.csv'):
         raise HTTPException(status_code=400, detail="Only CSV files allowed")
     
     content = await file.read()
-    text = content.decode("utf-8", errors="ignore")
+    text = content.decode("utf-8-sig", errors="ignore")
     
     dialect = detect_csv_dialect(text)
     reader = csv.DictReader(io.StringIO(text), dialect=dialect)
     
     if reader.fieldnames:
-        reader.fieldnames = [normalize_header(h) for h in reader.fieldnames]
+        reader.fieldnames = [normalize_header(h, "transaction") for h in reader.fieldnames]
     
     records_imported = 0
     warnings = []
@@ -400,13 +425,19 @@ async def upload_transactions(
             amount_str = row.get('amount', '').replace(',', '').strip()
             amount = Decimal(amount_str) if amount_str else None
             
+            txn_date_str = row.get('transaction_date')
+            txn_time_str = row.get('transaction_time')
+            if txn_date_str and txn_time_str and len(txn_time_str.strip()) <= 8:
+                txn_time_dt = parse_datetime(f"{txn_date_str} {txn_time_str}")
+            else:
+                txn_time_dt = parse_datetime(txn_time_str)
             transaction = Transaction(
                 case_id=case_id,
                 sender_account=row.get('sender_account'),
                 receiver_account=row.get('receiver_account'),
                 amount=amount,
-                transaction_time=parse_datetime(row.get('transaction_time')),
-                transaction_date=parse_datetime(row.get('transaction_date')),
+                transaction_time=txn_time_dt,
+                transaction_date=parse_datetime(txn_date_str),
                 transaction_type=row.get('transaction_type'),
                 sender_name=row.get('sender_name'),
                 receiver_name=row.get('receiver_name'),
@@ -425,7 +456,9 @@ async def upload_transactions(
                 "receiver_account": row.get('receiver_account'),
                 "amount": float(amount) if amount else 0,
                 "timestamp": row.get('transaction_time') or row.get('transaction_date'),
-                "case_id": case_id
+                "case_id": case_id,
+                "sender_name": row.get('sender_name'),
+                "receiver_name": row.get('receiver_name'),
             }
             await graph_client.add_transaction(txn_data)
             

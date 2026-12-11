@@ -9,24 +9,55 @@ const FILE_TYPES = {
 }
 
 export default function Upload() {
-  const { cases, uploadFir, uploadCdr, uploadTransactions, loading, error, loadCases } = useApp()
+  const { cases, createCase, uploadFir, uploadCdr, uploadTransactions, loading, error, loadCases } = useApp()
   const [activeTab, setActiveTab] = useState('fir')
   const [files, setFiles] = useState({ fir: null, cdr: null, transactions: null })
   const [uploading, setUploading] = useState({ fir: false, cdr: false, transactions: false })
   const [results, setResults] = useState({ fir: null, cdr: null, transactions: null })
   const [selectedCaseId, setSelectedCaseId] = useState('')
+  const [newCaseTitle, setNewCaseTitle] = useState('')
+  const [creatingCase, setCreatingCase] = useState(false)
+  const [dragActive, setDragActive] = useState(false)
   
   useEffect(() => {
     if (cases.length > 0 && !selectedCaseId) {
-      setSelectedCaseId(cases[0].id)
+      setSelectedCaseId(String(cases[0].id))
     }
-  }, [cases])
+  }, [cases, selectedCaseId])
   
   const handleFileChange = (type, e) => {
-    const file = e.target.files[0]
+    const file = e.target.files?.[0]
     if (file) {
       setFiles(prev => ({ ...prev, [type]: file }))
       setResults(prev => ({ ...prev, [type]: null }))
+    }
+    e.target.value = ''
+  }
+
+  const handleDrop = (type, e) => {
+    e.preventDefault()
+    setDragActive(false)
+    const file = e.dataTransfer?.files?.[0]
+    if (file) {
+      setFiles(prev => ({ ...prev, [type]: file }))
+      setResults(prev => ({ ...prev, [type]: null }))
+    }
+  }
+
+  const handleQuickCreateCase = async (e) => {
+    e.preventDefault()
+    const title = newCaseTitle.trim() || `Investigation Case ${cases.length + 1}`
+    setCreatingCase(true)
+    try {
+      const created = await createCase({ title, description: 'Created from Upload page' })
+      if (created?.id) {
+        setSelectedCaseId(String(created.id))
+        setNewCaseTitle('')
+      }
+    } catch (err) {
+      console.error('Failed to create case:', err)
+    } finally {
+      setCreatingCase(false)
     }
   }
   
@@ -36,7 +67,14 @@ export default function Upload() {
   }
   
   const handleUpload = async (type) => {
-    if (!files[type] || !selectedCaseId) return
+    if (!files[type]) return
+    if (!selectedCaseId) {
+      setResults(prev => ({
+        ...prev,
+        [type]: { success: false, message: 'Please select or create a case first.' },
+      }))
+      return
+    }
     
     setUploading(prev => ({ ...prev, [type]: true }))
     try {
@@ -58,6 +96,13 @@ export default function Upload() {
       }
     } catch (err) {
       console.error(`Upload ${type} failed:`, err)
+      setResults(prev => ({
+        ...prev,
+        [type]: {
+          success: false,
+          message: err.response?.data?.detail || err.message || 'Upload failed',
+        },
+      }))
     } finally {
       setUploading(prev => ({ ...prev, [type]: false }))
     }
@@ -152,15 +197,26 @@ export default function Upload() {
             className="search-input"
             value={selectedCaseId}
             onChange={(e) => setSelectedCaseId(e.target.value)}
-            style={{minWidth: '300px', flex: 1}}
+            style={{minWidth: '260px', flex: 1}}
           >
+            {cases.length === 0 && <option value="">No cases available</option>}
             {cases.map(c => (
               <option key={c.id} value={c.id}>{c.case_number} - {c.title}</option>
             ))}
           </select>
-          {cases.length === 0 && (
-            <span style={{color: 'var(--text-muted)'}}>No cases available. Create a case first.</span>
-          )}
+          <form onSubmit={handleQuickCreateCase} style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}>
+            <input
+              type="text"
+              className="search-input"
+              placeholder="New case title..."
+              value={newCaseTitle}
+              onChange={(e) => setNewCaseTitle(e.target.value)}
+              style={{minWidth: '180px'}}
+            />
+            <button type="submit" className="btn btn-secondary" disabled={creatingCase}>
+              {creatingCase ? 'Creating...' : '+ Quick Case'}
+            </button>
+          </form>
         </div>
       </div>
       
@@ -186,7 +242,13 @@ export default function Upload() {
         </div>
         
         <div className="card-content">
-          <div className="upload-zone" onClick={() => document.getElementById(`file-${activeTab}`)?.click()}>
+          <div
+            className={`upload-zone ${dragActive ? 'drag-active' : ''}`}
+            onClick={() => document.getElementById(`file-${activeTab}`)?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragActive(true) }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(e) => handleDrop(activeTab, e)}
+          >
             <input
               id={`file-${activeTab}`}
               type="file"
@@ -210,9 +272,10 @@ export default function Upload() {
           {files[activeTab] && (
             <div style={{marginTop: '1.5rem', display: 'flex', gap: '0.5rem', justifyContent: 'center'}}>
               <button
+                type="button"
                 className="btn btn-primary"
                 onClick={() => handleUpload(activeTab)}
-                disabled={uploading[activeTab] || !selectedCaseId}
+                disabled={uploading[activeTab]}
                 style={{minWidth: '160px'}}
               >
                 {uploading[activeTab] ? (

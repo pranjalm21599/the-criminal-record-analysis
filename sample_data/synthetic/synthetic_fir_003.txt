@@ -1,0 +1,40 @@
+SYNTHETIC FIR DOCUMENT — TRAINING / TEST DATA ONLY
+Case ID: CASE-003
+FIR Number: SYN-FIR-20240003
+Date of Report: 2024-01-20
+Police Station: Samplepur Central Police Station
+Incident Location: Civil Lines, Adarshgarh
+
+PERSONS MENTIONED
+Accused (fictional): Vikram Yadav
+Victim / Complainant (fictional): Ananya Roy
+Witness (fictional): Sahil Khan
+
+CONTACT DETAILS (FICTIONAL TEST NUMBERS)
+Accused: 9000000010
+Victim: 9000000011
+Witness: 9000000012
+
+IDENTIFIERS (PLACEHOLDER VALUES — NOT VALID IDENTITIES)
+Aadhaar-like test token: 000000000003
+PAN-like test token: SYNTH0003X
+Bank account references: TEST03010001, TEST03020001, TEST03030001
+IFSC-like test code: SYNF0000003
+
+ALLEGED INCIDENT SUMMARY
+This fictional training scenario describes a reported online payment dispute in
+Civil Lines, Adarshgarh. The complainant states that an unexpected transfer was requested and
+that follow-up calls occurred among the persons listed above. The facts are
+invented solely to test document extraction and entity matching workflows.
+No real person, event, account, phone number, or allegation is represented.
+
+POTENTIAL LEGAL REFERENCES (TRAINING PLACEHOLDERS)
+Sections: IPC 420 (illustrative legacy reference only); IPC 506 (illustrative).
+Amounts referenced in associated synthetic transaction records: INR
+12911, INR 5073, INR 2259.
+
+ORGANIZATIONS / LOCATIONS
+Reporting unit: Nandipur East Police Station
+Location: Civil Lines, Adarshgarh
+
+END OF SYNTHETIC DOCUMENT

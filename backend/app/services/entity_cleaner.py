@@ -127,34 +127,44 @@ def attribute_phone_to_person(text: str, phone: str, persons: List[Dict]) -> Opt
     """Attribute a phone number to the nearest person in text."""
     if not persons:
         return None
-    
+
+    def _pname(p: Dict) -> str:
+        return (p.get('name') or p.get('value') or '').strip()
+
+    first_name = _pname(persons[0]) or None
     phone_idx = text.lower().find(phone.lower())
     if phone_idx == -1:
-        return persons[0]['name'] if persons else None
+        return first_name
     
     # Find closest person before the phone
     closest_person = None
     min_distance = float('inf')
     
     for person in persons:
-        person_idx = text.lower().find(person['name'].lower())
+        pname = _pname(person)
+        if not pname:
+            continue
+        person_idx = text.lower().find(pname.lower())
         if person_idx != -1 and person_idx < phone_idx:
             distance = phone_idx - person_idx
             if distance < min_distance:
                 min_distance = distance
-                closest_person = person['name']
+                closest_person = pname
     
     # If no person before, find closest after
     if not closest_person:
         for person in persons:
-            person_idx = text.lower().find(person['name'].lower())
+            pname = _pname(person)
+            if not pname:
+                continue
+            person_idx = text.lower().find(pname.lower())
             if person_idx != -1 and person_idx > phone_idx:
                 distance = person_idx - phone_idx
                 if distance < min_distance:
                     min_distance = distance
-                    closest_person = person['name']
+                    closest_person = pname
     
-    return closest_person or persons[0]['name']
+    return closest_person or first_name
 
 
 def attribute_account_to_person(text: str, account: str, persons: List[Dict]) -> Optional[str]:

@@ -362,7 +362,7 @@ class NetworkAnalyzer:
                     "receiver": row['receiver'],
                     "amount": float(row['amount']),
                     "hour": int(row['hour']),
-                    "description": f"Transfer at {row['hour']:02d}:00 hours"
+                    "description": f"Transfer at {int(row['hour']):02d}:00 hours"
                 })
         
         # 6. ML-based anomaly detection (Isolation Forest)

@@ -1,0 +1,40 @@
+SYNTHETIC FIR DOCUMENT — TRAINING / TEST DATA ONLY
+Case ID: CASE-002
+FIR Number: SYN-FIR-20240002
+Date of Report: 2024-01-18
+Police Station: Adarshgarh North Police Station
+Incident Location: Lake Road, Nandipur
+
+PERSONS MENTIONED
+Accused (fictional): Priya Singh
+Victim / Complainant (fictional): Karan Malhotra
+Witness (fictional): Neha Jain
+
+CONTACT DETAILS (FICTIONAL TEST NUMBERS)
+Accused: 9000000007
+Victim: 9000000008
+Witness: 9000000009
+
+IDENTIFIERS (PLACEHOLDER VALUES — NOT VALID IDENTITIES)
+Aadhaar-like test token: 000000000002
+PAN-like test token: SYNTH0002X
+Bank account references: TEST02010001, TEST02020001, TEST02030001
+IFSC-like test code: SYNF0000002
+
+ALLEGED INCIDENT SUMMARY
+This fictional training scenario describes a reported online payment dispute in
+Lake Road, Nandipur. The complainant states that an unexpected transfer was requested and
+that follow-up calls occurred among the persons listed above. The facts are
+invented solely to test document extraction and entity matching workflows.
+No real person, event, account, phone number, or allegation is represented.
+
+POTENTIAL LEGAL REFERENCES (TRAINING PLACEHOLDERS)
+Sections: IPC 420 (illustrative legacy reference only); IPC 506 (illustrative).
+Amounts referenced in associated synthetic transaction records: INR
+12774, INR 4982, INR 2206.
+
+ORGANIZATIONS / LOCATIONS
+Reporting unit: Samplepur Central Police Station
+Location: Lake Road, Nandipur
+
+END OF SYNTHETIC DOCUMENT

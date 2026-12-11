@@ -37,6 +37,21 @@ class GraphClient:
                 return {"success": False, "error": f"Graph service unavailable: {str(e)}"}
             except httpx.HTTPStatusError as e:
                 return {"success": False, "error": f"Graph service error: {e.response.status_code}"}
+
+    async def add_call(self, call_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Add call detail record edge to graph."""
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            try:
+                response = await client.post(
+                    f"{self.base_url}/graph/call",
+                    json=call_data
+                )
+                response.raise_for_status()
+                return response.json()
+            except httpx.RequestError as e:
+                return {"success": False, "error": f"Graph service unavailable: {str(e)}"}
+            except httpx.HTTPStatusError as e:
+                return {"success": False, "error": f"Graph service error: {e.response.status_code}"}
     
     async def get_stats(self) -> Dict[str, Any]:
         """Get graph statistics."""

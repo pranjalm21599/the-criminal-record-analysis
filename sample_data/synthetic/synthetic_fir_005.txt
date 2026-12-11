@@ -1,0 +1,40 @@
+SYNTHETIC FIR DOCUMENT — TRAINING / TEST DATA ONLY
+Case ID: CASE-005
+FIR Number: SYN-FIR-20240005
+Date of Report: 2024-01-24
+Police Station: Adarshgarh North Police Station
+Incident Location: Station Road, Kalpana City
+
+PERSONS MENTIONED
+Accused (fictional): Kabir Joshi
+Victim / Complainant (fictional): Sana Ali
+Witness (fictional): Amit Rao
+
+CONTACT DETAILS (FICTIONAL TEST NUMBERS)
+Accused: 9000000016
+Victim: 9000000017
+Witness: 9000000018
+
+IDENTIFIERS (PLACEHOLDER VALUES — NOT VALID IDENTITIES)
+Aadhaar-like test token: 000000000005
+PAN-like test token: SYNTH0005X
+Bank account references: TEST05010001, TEST05020001, TEST05030001
+IFSC-like test code: SYNF0000005
+
+ALLEGED INCIDENT SUMMARY
+This fictional training scenario describes a reported online payment dispute in
+Station Road, Kalpana City. The complainant states that an unexpected transfer was requested and
+that follow-up calls occurred among the persons listed above. The facts are
+invented solely to test document extraction and entity matching workflows.
+No real person, event, account, phone number, or allegation is represented.
+
+POTENTIAL LEGAL REFERENCES (TRAINING PLACEHOLDERS)
+Sections: IPC 420 (illustrative legacy reference only); IPC 506 (illustrative).
+Amounts referenced in associated synthetic transaction records: INR
+13185, INR 5255, INR 2365.
+
+ORGANIZATIONS / LOCATIONS
+Reporting unit: Nandipur East Police Station
+Location: Station Road, Kalpana City
+
+END OF SYNTHETIC DOCUMENT

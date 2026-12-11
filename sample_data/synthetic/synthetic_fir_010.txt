@@ -1,0 +1,40 @@
+SYNTHETIC FIR DOCUMENT — TRAINING / TEST DATA ONLY
+Case ID: CASE-010
+FIR Number: SYN-FIR-20240010
+Date of Report: 2024-02-03
+Police Station: Nandipur East Police Station
+Incident Location: Sector 4, Pratappur
+
+PERSONS MENTIONED
+Accused (fictional): Om Prakash
+Victim / Complainant (fictional): Diya Saxena
+Witness (fictional): Yash Tiwari
+
+CONTACT DETAILS (FICTIONAL TEST NUMBERS)
+Accused: 9000000031
+Victim: 9000000032
+Witness: 9000000033
+
+IDENTIFIERS (PLACEHOLDER VALUES — NOT VALID IDENTITIES)
+Aadhaar-like test token: 000000000010
+PAN-like test token: SYNTH0010X
+Bank account references: TEST10010001, TEST10020001, TEST10030001
+IFSC-like test code: SYNF0000010
+
+ALLEGED INCIDENT SUMMARY
+This fictional training scenario describes a reported online payment dispute in
+Sector 4, Pratappur. The complainant states that an unexpected transfer was requested and
+that follow-up calls occurred among the persons listed above. The facts are
+invented solely to test document extraction and entity matching workflows.
+No real person, event, account, phone number, or allegation is represented.
+
+POTENTIAL LEGAL REFERENCES (TRAINING PLACEHOLDERS)
+Sections: IPC 420 (illustrative legacy reference only); IPC 506 (illustrative).
+Amounts referenced in associated synthetic transaction records: INR
+13870, INR 5710, INR 2630.
+
+ORGANIZATIONS / LOCATIONS
+Reporting unit: Samplepur Central Police Station
+Location: Sector 4, Pratappur
+
+END OF SYNTHETIC DOCUMENT

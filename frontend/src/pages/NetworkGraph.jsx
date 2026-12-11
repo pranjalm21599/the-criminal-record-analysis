@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import cytoscape from 'cytoscape'
 import coseBilkent from 'cytoscape-cose-bilkent'
 import dagre from 'cytoscape-dagre'
-import { Search, Target, ZoomIn, ZoomOut, RotateCcw, Users, Phone, CreditCard, MapPin, Building2, FileText, Car, Info } from 'lucide-react'
+import { Search, Target, ZoomIn, ZoomOut, RotateCcw, Maximize2, Minimize2, Users, Phone, CreditCard, MapPin, Building2, FileText, Car, Info, X } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 
 // Register Cytoscape extensions
@@ -23,14 +24,75 @@ const nodeStyles = {
 const defaultStyle = { color: '#64748b', shape: 'ellipse', icon: Info }
 
 export default function NetworkGraph() {
+  const [searchParams] = useSearchParams()
   const cyRef = useRef(null)
   const containerRef = useRef(null)
+  const graphSectionRef = useRef(null)
   const [selectedNode, setSelectedNode] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const [layoutType, setLayoutType] = useState('cose-bilkent')
   const [loading, setLoading] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const { getFullGraph, getPersonNetwork, getShortestPath, searchEntities, riskScores } = useApp()
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const active = Boolean(document.fullscreenElement)
+      setIsFullscreen(active)
+      setTimeout(() => {
+        cyRef.current?.resize()
+        cyRef.current?.fit(50)
+      }, 100)
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isFullscreen && !document.fullscreenElement) {
+        setIsFullscreen(false)
+        setTimeout(() => {
+          cyRef.current?.resize()
+          cyRef.current?.fit(50)
+        }, 100)
+      }
+    }
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isFullscreen])
+
+  const toggleFullscreen = async () => {
+    const el = graphSectionRef.current
+    if (!el) return
+    if (!isFullscreen) {
+      setIsFullscreen(true)
+      try {
+        if (el.requestFullscreen) {
+          await el.requestFullscreen()
+        }
+      } catch {
+        // Fallback to CSS fixed fullscreen
+      }
+      setTimeout(() => {
+        cyRef.current?.resize()
+        cyRef.current?.fit(50)
+      }, 100)
+    } else {
+      setIsFullscreen(false)
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen()
+        }
+      } catch {
+        // Ignore if not in native fullscreen
+      }
+      setTimeout(() => {
+        cyRef.current?.resize()
+        cyRef.current?.fit(50)
+      }, 100)
+    }
+  }
   
   // Initialize Cytoscape
   useEffect(() => {
@@ -186,6 +248,15 @@ export default function NetworkGraph() {
   const loadGraph = async () => {
     setLoading(true)
     try {
+      const personParam = searchParams.get('person')
+      if (personParam) {
+        setSearchQuery(personParam)
+        const data = await getPersonNetwork(personParam, 2)
+        if (data?.nodes?.length) {
+          updateGraph(data)
+          return
+        }
+      }
       const data = await getFullGraph(500)
       updateGraph(data)
     } catch (err) {
@@ -200,15 +271,19 @@ export default function NetworkGraph() {
     if (!cy) return
     
     const elements = []
+    const seenNodeIds = new Set()
+    const seenEdgeIds = new Set()
     
     // Add nodes
     data.nodes?.forEach(node => {
+      if (!node?.id || seenNodeIds.has(node.id)) return
+      seenNodeIds.add(node.id)
       const style = nodeStyles[node.type?.toLowerCase()] || defaultStyle
       elements.push({
         group: 'nodes',
         data: {
           id: node.id,
-          label: node.label,
+          label: node.label || node.id,
           type: node.type,
           color: style.color,
           shape: style.shape,
@@ -220,6 +295,12 @@ export default function NetworkGraph() {
     
     // Add edges
     data.edges?.forEach(edge => {
+      if (!edge?.source || !edge?.target) return
+      if (!seenNodeIds.has(edge.source) || !seenNodeIds.has(edge.target)) return
+      const edgeId = `${edge.source}-${edge.target}-${edge.type}`
+      if (seenEdgeIds.has(edgeId)) return
+      seenEdgeIds.add(edgeId)
+
       const classes = []
       if (edge.type?.includes('SHARES_PHONE') || edge.type?.includes('SHARES_ACCOUNT')) {
         classes.push('shared-phone')
@@ -231,20 +312,22 @@ export default function NetworkGraph() {
       elements.push({
         group: 'edges',
         data: {
-          id: `${edge.source}-${edge.target}-${edge.type}`,
+          id: edgeId,
           source: edge.source,
           target: edge.target,
           type: edge.type,
           edgeLabel: edge.type?.replace(/_/g, ' '),
           weight: edge.properties?.weight || 1,
-          classes: classes.join(' ')
-        }
+        },
+        classes: classes.join(' ')
       })
     })
     
     cy.elements().remove()
-    cy.add(elements)
-    cy.layout({ name: layoutType, fit: true, padding: 50 }).run()
+    if (elements.length > 0) {
+      cy.add(elements)
+      cy.layout({ name: layoutType, fit: true, padding: 50 }).run()
+    }
   }
   
   const centerOnNode = (nodeId) => {
@@ -264,7 +347,9 @@ export default function NetworkGraph() {
       const results = await searchEntities(searchQuery)
       setSearchResults(results.entities || [])
       if (results.entities?.length) {
-        centerOnNode(results.entities[0].id)
+        const first = results.entities[0]
+        const targetId = cyRef.current?.getElementById(first.value)?.length ? first.value : first.id
+        centerOnNode(targetId)
       }
     } catch (err) {
       console.error('Search failed:', err)
@@ -272,16 +357,20 @@ export default function NetworkGraph() {
   }
   
   const handleResultClick = (entity) => {
-    centerOnNode(entity.id)
-    const node = cyRef.current?.getElementById(entity.id)
+    setSearchResults([])
+    const targetId = cyRef.current?.getElementById(entity.value)?.length ? entity.value : entity.id
+    centerOnNode(targetId)
+    const node = cyRef.current?.getElementById(targetId)
     if (node?.length) {
       node.select()
       setSelectedNode({
-        id: entity.id,
+        id: targetId,
         label: entity.value,
         type: entity.entity_type,
         ...entity
       })
+    } else {
+      handleCenterOnPerson(entity.value)
     }
   }
   
@@ -311,69 +400,133 @@ export default function NetworkGraph() {
   
   return (
     <div style={{display: 'flex', flexDirection: 'column', height: 'calc(100vh - 160px)', minHeight: '600px'}}>
-      {/* Toolbar */}
-      <div style={{display: 'flex', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap', alignItems: 'center'}}>
-        <form onSubmit={handleSearch} style={{flex: 1, minWidth: '250px', display: 'flex', gap: '0.5rem'}}>
-          <Search size={18} style={{position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)'}} />
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search person, phone, account..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{paddingLeft: '40px'}}
-          />
-          {searchResults.length > 0 && (
-            <div style={{position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', marginTop: '4px', maxHeight: '200px', overflow: 'auto', zIndex: 100, boxShadow: 'var(--shadow-lg)'}}>
-              {searchResults.map((entity) => (
-                <div key={entity.id} onClick={() => handleResultClick(entity)} style={{padding: '0.75rem 1rem', cursor: 'pointer', borderBottom: '1px solid var(--border)'}}>
-                  <div style={{fontWeight: 500}}>{entity.value}</div>
-                  <div style={{fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'capitalize'}}>
-                    {entity.entity_type?.replace(/_/g, ' ')}
+      <div
+        ref={graphSectionRef}
+        style={
+          isFullscreen
+            ? {
+                position: 'fixed',
+                inset: 0,
+                zIndex: 9999,
+                background: 'var(--background, #f8fafc)',
+                padding: '1rem',
+                display: 'flex',
+                flexDirection: 'column',
+              }
+            : { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }
+        }
+      >
+        {/* Toolbar */}
+        <div style={{display: 'flex', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap', alignItems: 'center'}}>
+          <form onSubmit={handleSearch} style={{position: 'relative', flex: 1, minWidth: '250px', display: 'flex', gap: '0.5rem'}}>
+            <Search size={18} style={{position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)'}} />
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Search person, phone, account..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{paddingLeft: '40px'}}
+            />
+            {searchResults.length > 0 && (
+              <div style={{position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', marginTop: '4px', maxHeight: '200px', overflow: 'auto', zIndex: 100, boxShadow: 'var(--shadow-lg)'}}>
+                {searchResults.map((entity) => (
+                  <div key={entity.id} onClick={() => handleResultClick(entity)} style={{padding: '0.75rem 1rem', cursor: 'pointer', borderBottom: '1px solid var(--border)'}}>
+                    <div style={{fontWeight: 500}}>{entity.value}</div>
+                    <div style={{fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'capitalize'}}>
+                      {entity.entity_type?.replace(/_/g, ' ')}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </form>
+          
+          <div style={{display: 'flex', gap: '0.5rem', flexWrap: 'wrap'}}>
+            <select 
+              value={layoutType} 
+              onChange={(e) => handleLayoutChange(e.target.value)}
+              className="search-input"
+              style={{width: 'auto', padding: '0.5rem 2rem 0.5rem 1rem'}}
+            >
+              <option value="cose-bilkent">CoSE-Bilkent (Force)</option>
+              <option value="dagre">Dagre (Hierarchical)</option>
+              <option value="circle">Circle</option>
+              <option value="grid">Grid</option>
+            </select>
+            
+            <button
+              className="btn btn-secondary"
+              onClick={() => cyRef.current?.zoom({ level: (cyRef.current.zoom() || 1) * 1.25, renderedPosition: { x: (containerRef.current?.clientWidth || 600) / 2, y: (containerRef.current?.clientHeight || 400) / 2 } })}
+              title="Zoom in"
+            >
+              <ZoomIn size={18} />
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={() => cyRef.current?.zoom({ level: (cyRef.current.zoom() || 1) * 0.8, renderedPosition: { x: (containerRef.current?.clientWidth || 600) / 2, y: (containerRef.current?.clientHeight || 400) / 2 } })}
+              title="Zoom out"
+            >
+              <ZoomOut size={18} />
+            </button>
+            <button className="btn btn-secondary" onClick={() => cyRef.current?.fit(50)} title="Fit to view">
+              <Target size={18} />
+            </button>
+            <button className="btn btn-secondary" onClick={() => cyRef.current?.layout({name: layoutType, fit: true, padding: 50}).run()} title="Relayout">
+              <RotateCcw size={18} />
+            </button>
+            <button className="btn btn-secondary" onClick={loadGraph} disabled={loading} title="Reload graph">
+              <RotateCcw size={18} style={{animation: loading ? 'spin 1s linear infinite' : 'none'}} />
+            </button>
+            <button
+              className="btn btn-primary"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen view'}
+            >
+              {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+              <span style={{marginLeft: '0.35rem'}}>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+            </button>
+          </div>
+        </div>
+        
+        {/* Graph Container */}
+        <div 
+          ref={containerRef} 
+          className="network-container cytoscape-container"
+          style={{flex: 1, position: 'relative', minHeight: isFullscreen ? 0 : '480px', height: isFullscreen ? '100%' : undefined}}
+        >
+          {loading && (
+            <div className="loading" style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(255,255,255,0.9)', zIndex: 1000}}>
+              <div className="spinner" />
+              Loading graph...
             </div>
           )}
-        </form>
-        
-        <div style={{display: 'flex', gap: '0.5rem'}}>
-          <select 
-            value={layoutType} 
-            onChange={(e) => handleLayoutChange(e.target.value)}
-            className="search-input"
-            style={{width: 'auto', padding: '0.5rem 2rem 0.5rem 1rem'}}
-          >
-            <option value="cose-bilkent">CoSE-Bilkent (Force)</option>
-            <option value="dagre">Dagre (Hierarchical)</option>
-            <option value="circle">Circle</option>
-            <option value="grid">Grid</option>
-          </select>
-          
-          <button className="btn btn-secondary" onClick={() => cyRef.current?.fit(50)} title="Fit to view">
-            <Target size={18} />
-          </button>
-          <button className="btn btn-secondary" onClick={() => cyRef.current?.layout({name: layoutType, fit: true, padding: 50}).run()} title="Relayout">
-            <RotateCcw size={18} />
-          </button>
-          <button className="btn btn-secondary" onClick={loadGraph} disabled={loading} title="Reload graph">
-            <RotateCcw size={18} style={{animation: loading ? 'spin 1s linear infinite' : 'none'}} />
-          </button>
+
+          {isFullscreen && selectedNode && (
+            <div
+              className="card"
+              style={{
+                position: 'absolute',
+                left: '1rem',
+                bottom: '1rem',
+                zIndex: 1001,
+                width: '300px',
+                maxWidth: 'calc(100vw - 2rem)',
+                boxShadow: 'var(--shadow-lg)',
+              }}
+            >
+              <div className="card-header" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 1rem'}}>
+                <div style={{fontWeight: 600}}>{selectedNode.label}</div>
+                <button className="btn btn-secondary btn-sm" onClick={() => setSelectedNode(null)}>
+                  <X size={14} />
+                </button>
+              </div>
+              <div className="card-content" style={{padding: '0.75rem 1rem'}}>
+                <span className="badge badge-primary">{selectedNode.type}</span>
+              </div>
+            </div>
+          )}
         </div>
-      </div>
-      
-      {/* Graph Container */}
-      <div 
-        ref={containerRef} 
-        className="network-container cytoscape-container"
-        style={{flex: 1, position: 'relative'}}
-      >
-        {loading && (
-          <div className="loading" style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(255,255,255,0.9)', zIndex: 1000}}>
-            <div className="spinner" />
-            Loading graph...
-          </div>
-        )}
       </div>
       
       {/* Side Panel */}

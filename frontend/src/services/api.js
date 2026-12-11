@@ -9,17 +9,17 @@ const api = axios.create({
 })
 
 const graphApi = axios.create({
-  baseURL: '/graph',
+  baseURL: '',
   timeout: 30000,
 })
 
 const analysisApi = axios.create({
-  baseURL: '/analysis',
+  baseURL: '',
   timeout: 60000,
 })
 
 const aiApi = axios.create({
-  baseURL: '/chat',
+  baseURL: '',
   timeout: 60000,
 })
 
@@ -45,10 +45,10 @@ setupInterceptors(aiApi)
 
 // Backend API (port 8000)
 export const casesApi = {
-  list: (params) => api.get('/cases', { params }),
+  list: (params) => api.get('/cases/', { params }),
   get: (id) => api.get(`/cases/${id}`),
   getSummary: (id) => api.get(`/cases/${id}/summary`),
-  create: (data) => api.post('/cases', data),
+  create: (data) => api.post('/cases/', data),
   update: (id, data) => api.patch(`/cases/${id}`, data),
   delete: (id) => api.delete(`/cases/${id}`),
 }
@@ -59,7 +59,7 @@ export const uploadApi = {
     formData.append('case_id', caseId)
     formData.append('file', file)
     return api.post('/upload/fir', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: { 'Content-Type': undefined },
     })
   },
   uploadCdr: (caseId, file) => {
@@ -67,7 +67,7 @@ export const uploadApi = {
     formData.append('case_id', caseId)
     formData.append('file', file)
     return api.post('/upload/call-records', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: { 'Content-Type': undefined },
     })
   },
   uploadTransactions: (caseId, file) => {
@@ -75,7 +75,7 @@ export const uploadApi = {
     formData.append('case_id', caseId)
     formData.append('file', file)
     return api.post('/upload/transactions', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: { 'Content-Type': undefined },
     })
   },
 }
